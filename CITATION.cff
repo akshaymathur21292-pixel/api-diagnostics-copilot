@@ -5,6 +5,9 @@ authors:
   - family-names: "Mathur"
     given-names: "Akshay"
 version: "1.0.0"
+date-released: "2026-12-04"
 license: MIT
 type: software
-url: "https://github.com/akshaymathur21292-pixel/api-diagnostics-copilot"
+doi: "10.5281/zenodo.24817290"
+repository-code: "https://github.com/akshaymathur21292-pixel/api-diagnostics-copilot"
+url: "https://doi.org/10.5281/zenodo.24817290"

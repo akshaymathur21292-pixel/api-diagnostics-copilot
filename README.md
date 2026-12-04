@@ -1,5 +1,7 @@
 # API Diagnostics Copilot
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Continuous Integration](https://github.com/akshaymathur21292-pixel/api-diagnostics-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/akshaymathur21292-pixel/api-diagnostics-copilot/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24817289.svg)](https://doi.org/10.5281/zenodo.24817289)
 ### Agentic AI for API Integration Troubleshooting and Transaction Diagnostics
 
 An end-to-end AI-powered reference platform that combines reliable payment APIs, asynchronous transaction processing, webhook delivery, operational observability, Retrieval-Augmented Generation (RAG), and autonomous AI agents using the Model Context Protocol (MCP).
@@ -827,9 +829,19 @@ If you use API Diagnostics Copilot in academic research,
 technical publications, presentations, or derivative projects,
 please consider citing this work.
 
-Mathur, A. (2026). API Diagnostics Copilot (Version 1.0.0)
-[Computer software].
+### Cite Version 1.0.0
 
-https://github.com/akshaymathur21292-pixel/api-diagnostics-copilot
+Mathur, A. (2026). *API Diagnostics Copilot (Version 1.0.0)*
+[Computer software]. Zenodo.
 
-Citation metadata is available in [CITATION.cff](CITATION.cff).
+https://doi.org/10.5281/zenodo.24817290
+
+### Cite All Versions
+
+To reference the project across all current and future releases,
+use the concept DOI:
+
+https://doi.org/10.5281/zenodo.24817289
+
+Machine-readable citation metadata is available in
+[CITATION.cff](CITATION.cff).
