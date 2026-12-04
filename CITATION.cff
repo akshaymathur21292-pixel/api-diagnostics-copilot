@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software in your research or professional work, please cite it using the following information."
+title: "API Diagnostics Copilot"
+authors:
+  - family-names: "Mathur"
+    given-names: "Akshay"
+version: "1.0.0"
+license: MIT
+type: software
+url: "https://github.com/akshaymathur21292-pixel/api-diagnostics-copilot"

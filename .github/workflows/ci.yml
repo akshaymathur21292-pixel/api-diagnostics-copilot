@@ -1,0 +1,96 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Validate dependencies
+        run: python -m pip check
+
+      - name: Validate Python syntax
+        run: python -m compileall -q .
+
+      - name: Generate test configuration
+        run: bash setup_env.sh
+
+      - name: Start services and run tests
+        shell: bash
+        run: |
+          source .env.local
+
+          export APP_DATA_DIR="$RUNNER_TEMP/copilot-data"
+          mkdir -p "$APP_DATA_DIR"
+
+          uvicorn main:app \
+            --host 127.0.0.1 \
+            --port 8000 \
+            > api.log 2>&1 &
+
+          API_PID=$!
+
+          uvicorn webhook_receiver:app \
+            --host 127.0.0.1 \
+            --port 8001 \
+            > receiver.log 2>&1 &
+
+          RECEIVER_PID=$!
+
+          trap 'kill "$API_PID" "$RECEIVER_PID" 2>/dev/null || true' EXIT
+
+          echo "Waiting for API..."
+
+          curl --fail --silent --show-error \
+            --retry 30 \
+            --retry-delay 2 \
+            --retry-connrefused \
+            http://127.0.0.1:8000/health
+
+          echo "Waiting for webhook receiver..."
+
+          curl --fail --silent --show-error \
+            --retry 30 \
+            --retry-delay 2 \
+            --retry-connrefused \
+            http://127.0.0.1:8001/openapi.json \
+            > /dev/null
+
+          echo "Running API smoke tests..."
+          python smoke_test.py
+
+          echo "Running webhook receiver tests..."
+          python test_webhook_receiver.py
+
+      - name: Print service logs on failure
+        if: failure()
+        run: |
+          echo "API logs:"
+          cat api.log 2>/dev/null || true
+
+          echo "Webhook receiver logs:"
+          cat receiver.log 2>/dev/null || true

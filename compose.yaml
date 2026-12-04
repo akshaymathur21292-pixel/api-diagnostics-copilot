@@ -1,0 +1,91 @@
+x-app: &app
+  image: api-diagnostics-copilot:local
+  build:
+    context: .
+  env_file:
+    - .env.local
+  environment:
+    APP_DATA_DIR: /data
+    HF_HOME: /model-cache
+    PAYMENTS_API_URL: http://api:8000
+    WEBHOOK_URL: http://receiver:8001/webhooks/payments
+    OLLAMA_URL: http://host.docker.internal:11434
+    LLM_MODEL: ${LLM_MODEL:-qwen3:8b}
+  volumes:
+    - app-data:/data
+    - model-cache:/model-cache
+
+services:
+
+  api:
+    <<: *app
+    command:
+      - uvicorn
+      - main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  receiver:
+    <<: *app
+    command:
+      - uvicorn
+      - webhook_receiver:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8001"
+    ports:
+      - "127.0.0.1:8001:8001"
+
+  payment-processor:
+    <<: *app
+    command: ["python", "payment_processor.py"]
+    depends_on:
+      api:
+        condition: service_healthy
+
+  webhook-worker:
+    <<: *app
+    command: ["python", "webhook_worker.py"]
+    depends_on:
+      api:
+        condition: service_healthy
+      receiver:
+        condition: service_started
+
+  indexer:
+    <<: *app
+    command: ["python", "index_documents.py"]
+
+  dashboard:
+    <<: *app
+    command:
+      - streamlit
+      - run
+      - dashboard.py
+      - --server.address
+      - 0.0.0.0
+      - --server.port
+      - "8501"
+      - --server.headless
+      - "true"
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+      indexer:
+        condition: service_completed_successfully
+
+volumes:
+  app-data:
+  model-cache:

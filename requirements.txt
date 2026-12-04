@@ -1,0 +1,15 @@
+fastapi==0.165.0
+uvicorn==0.55.0
+requests==2.34.2
+httpx==0.29.0
+PyJWT==2.15.1
+python-dotenv==1.2.4
+python-multipart==0.0.34
+pydantic==2.14.4
+streamlit==1.68.0
+pandas==3.1.2
+plotly==7.2.0
+numpy==2.5.5
+chromadb==1.5.9
+sentence-transformers==6.3.0
+mcp==1.30.0
