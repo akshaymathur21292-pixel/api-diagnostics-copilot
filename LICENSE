@@ -1,21 +1,38 @@
-MIT License
+API Diagnostics Copilot
+Source-Available Proprietary License
 
-Copyright (c) 2026 Akshay Mathur
+Copyright (c) 2026 Akshay Mathur.
+All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+**1. Permitted Use**
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Permission is granted to view and inspect the source code solely for personal, educational, professional and technical evaluation.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+**2. Restrictions**
+
+Except as expressly permitted by this license, applicable law or GitHub's Terms of Service, no permission is granted to:
+
+- Copy, reproduce or modify the software.
+- Create derivative works.
+- Distribute, sublicense or sell the software.
+- Deploy the software for operational or commercial purposes.
+- Incorporate the software into another product or service.
+
+Any additional use requires prior written permission from the copyright holder.
+
+**3. Previous Releases**
+
+Version 1.0.0 was previously released under the MIT License. Nothing in this license revokes or restricts permissions previously granted under that license.
+
+**4. Third-Party Components**
+
+Third-party components and dependencies remain subject to their respective licenses.
+
+**5. Disclaimer**
+
+The software is provided "AS IS", without warranty of any kind, express or implied. To the extent permitted by applicable law, the copyright holder shall not be liable for claims, damages or other liabilities arising from the use of the software.
+
+**6. Licensing Inquiries**
+
+Akshay Mathur
+amathur21292@gmail.com

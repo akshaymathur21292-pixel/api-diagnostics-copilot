@@ -1,13 +1,12 @@
 cff-version: 1.2.0
-message: "If you use this software in your research or professional work, please cite it using the following information."
+message: "If you reference this software in your research or professional work, please cite it using the following information."
 title: "API Diagnostics Copilot"
 authors:
   - family-names: "Mathur"
     given-names: "Akshay"
-version: "1.0.0"
-date-released: "2026-12-04"
-license: MIT
+version: "1.0.1"
+date-released: "2026-12-10"
+license-url: "https://github.com/akshaymathur21292-pixel/api-diagnostics-copilot/blob/v1.0.1/LICENSE"
 type: software
-doi: "10.5281/zenodo.24817290"
 repository-code: "https://github.com/akshaymathur21292-pixel/api-diagnostics-copilot"
-url: "https://doi.org/10.5281/zenodo.24817290"
+url: "https://doi.org/10.5281/zenodo.24817289"

@@ -1,5 +1,5 @@
 # API Diagnostics Copilot
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: Source Available](https://img.shields.io/badge/License-Source_Available-blue.svg)](LICENSE)
 [![Continuous Integration](https://github.com/akshaymathur21292-pixel/api-diagnostics-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/akshaymathur21292-pixel/api-diagnostics-copilot/actions/workflows/ci.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24817289.svg)](https://doi.org/10.5281/zenodo.24817289)
 ### Agentic AI for API Integration Troubleshooting and Transaction Diagnostics
@@ -819,8 +819,25 @@ Technical Product Leader | API Platforms | Interoperability | Applied AI
 
 ## License
 
-This project is licensed under the MIT License.
-See the [LICENSE](LICENSE) file for details.
+API Diagnostics Copilot is source-available software.
+
+Starting with v1.0.1, the software is distributed under a
+proprietary Source-Available License.
+
+The source code is publicly accessible for educational,
+professional and technical evaluation.
+
+Unauthorized copying, modification, redistribution and
+commercial use are prohibited, subject to the terms
+specified in the LICENSE file.
+
+Version 1.0.0 remains subject to its previously granted
+MIT license permissions.
+
+Copyright © 2026 Akshay Mathur. All rights reserved.
+
+For licensing and collaboration inquiries:
+amathur21292@gmail.com
 
 
 ## Citation
