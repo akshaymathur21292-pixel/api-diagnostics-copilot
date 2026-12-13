@@ -43,7 +43,9 @@ def init_db():
             "lease_expires_at": "REAL",
             "processing_started_at": "TEXT",
             "processing_attempts": "INTEGER NOT NULL DEFAULT 0",
-            "claim_token": "TEXT"
+            "claim_token": "TEXT",
+            "failure_code": "TEXT",
+            "failure_reason": "TEXT"
         }
 
         for name, definition in new_columns.items():

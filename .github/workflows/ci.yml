@@ -42,7 +42,11 @@ jobs:
       - name: Start services and run tests
         shell: bash
         run: |
+          set -a
           source .env.local
+          set +a
+
+          export WEBHOOK_URL="http://127.0.0.1:8001/webhooks/payments"
 
           export APP_DATA_DIR="$RUNNER_TEMP/copilot-data"
           mkdir -p "$APP_DATA_DIR"
@@ -60,9 +64,7 @@ jobs:
             > receiver.log 2>&1 &
 
           RECEIVER_PID=$!
-
-          trap 'kill "$API_PID" "$RECEIVER_PID" 2>/dev/null || true' EXIT
-
+          trap 'kill "$API_PID" "$RECEIVER_PID" ${PROCESSOR_PID:-} ${WORKER_PID:-} 2>/dev/null || true' EXIT
           echo "Waiting for API..."
 
           curl --fail --silent --show-error \
@@ -80,6 +82,20 @@ jobs:
             http://127.0.0.1:8001/openapi.json \
             > /dev/null
 
+          echo "Starting payment processor..."
+
+          python -u payment_processor.py \
+            > processor.log 2>&1 &
+
+          PROCESSOR_PID=$!
+
+          echo "Starting webhook worker..."
+
+          python -u webhook_worker.py \
+            > webhook_worker.log 2>&1 &
+
+          WORKER_PID=$!
+
           echo "Running API smoke tests..."
           python smoke_test.py
 
@@ -94,3 +110,8 @@ jobs:
 
           echo "Webhook receiver logs:"
           cat receiver.log 2>/dev/null || true
+          echo "Payment processor logs:"
+          cat processor.log 2>/dev/null || true
+
+          echo "Webhook worker logs:"
+          cat webhook_worker.log 2>/dev/null || true

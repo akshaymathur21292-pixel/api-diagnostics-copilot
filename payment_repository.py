@@ -193,7 +193,13 @@ def renew_lease(payment_id, claim_token, lease_seconds=30):
 
 
 
-def finalize_payment(payment_id, claim_token, status):
+def finalize_payment(
+    payment_id,
+    claim_token,
+    status,
+    failure_code=None,
+    failure_reason=None
+    ):
 
     if status not in ("COMPLETED", "FAILED"):
         raise ValueError("Invalid terminal payment status")
@@ -215,6 +221,8 @@ def finalize_payment(payment_id, claim_token, status):
             UPDATE payments
             SET status = ?,
                 completed_at = ?,
+                failure_code = ?,
+                failure_reason = ?,
                 worker_id = NULL,
                 claim_token = NULL,
                 lease_expires_at = NULL
@@ -225,6 +233,8 @@ def finalize_payment(payment_id, claim_token, status):
         """, (
             status,
             completed_at,
+            failure_code,
+            failure_reason,
             payment_id,
             claim_token,
             current_time
@@ -267,9 +277,16 @@ def complete_payment(payment_id, claim_token):
     )
 
 
-def fail_payment(payment_id, claim_token):
+def fail_payment(
+    payment_id,
+    claim_token,
+    failure_code=None,
+    failure_reason=None
+    ):
     return finalize_payment(
         payment_id,
         claim_token,
-        "FAILED"
+        "FAILED",
+        failure_code=failure_code,
+        failure_reason=failure_reason
     )

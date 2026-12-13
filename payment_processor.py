@@ -33,9 +33,17 @@ def execute_payment(payment):
     time.sleep(PROCESSING_SECONDS)
 
     if payment["recipient_id"] == "invalid-recipient":
-        return False
+        return {
+            "success": False,
+            "failure_code": "INVALID_RECIPIENT",
+            "failure_reason": "The specified recipient is invalid."
+        }
 
-    return True
+    return {
+        "success": True,
+        "failure_code": None,
+        "failure_reason": None
+    }
 
 
 def process_payment(payment):
@@ -56,13 +64,18 @@ def process_payment(payment):
         logger.warning("Ownership lost: %s", payment_id)
         return
 
-    success = execute_payment(payment)
+    result = execute_payment(payment)
 
-    if success:
+    if result["success"]:
         updated = complete_payment(payment_id, claim_token)
         status = "COMPLETED"
     else:
-        updated = fail_payment(payment_id, claim_token)
+        updated = fail_payment(
+            payment_id,
+            claim_token,
+            failure_code=result["failure_code"],
+            failure_reason=result["failure_reason"]
+        )
         status = "FAILED"
 
     if updated:
