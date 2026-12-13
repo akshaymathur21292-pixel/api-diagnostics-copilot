@@ -18,14 +18,17 @@ def get_payment_diagnostics(tenant, payment_id):
                 tenant,
                 amount,
                 currency,
+                recipient_id,
                 status,
+                failure_code,
+                failure_reason,
                 created_at,
                 processing_started_at,
                 completed_at,
                 processing_attempts
             FROM payments
             WHERE payment_id = ?
-              AND tenant = ?
+            AND tenant = ?
         """, (payment_id, tenant)).fetchone()
 
         if payment is None:

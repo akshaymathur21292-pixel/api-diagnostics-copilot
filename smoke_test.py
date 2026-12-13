@@ -1,10 +1,50 @@
+import time
 import os
 import uuid
 import httpx
 
 
 BASE_URL = "http://127.0.0.1:8000"
+def wait_for_diagnostics(
+    client,
+    payment_id,
+    headers,
+    expected_status,
+    expected_webhook=None,
+    timeout=60
+):
+    deadline = time.monotonic() + timeout
 
+    while time.monotonic() < deadline:
+
+        response = client.get(
+            f"/diagnostics/payments/{payment_id}",
+            headers=headers
+        )
+
+        response.raise_for_status()
+        diagnostics = response.json()
+
+        payment = diagnostics["payment"]
+
+        if payment["status"] == expected_status:
+
+            if expected_webhook is None:
+                return diagnostics
+
+            if any(
+                event["event_type"] == expected_webhook
+                and event["status"] == "DELIVERED"
+                for event in diagnostics["webhooks"]
+            ):
+                return diagnostics
+
+        time.sleep(1)
+
+    raise AssertionError(
+        f"Timed out waiting for payment {payment_id} "
+        f"to reach {expected_status}"
+    )
 
 with httpx.Client(base_url=BASE_URL, timeout=10) as c:
 
@@ -176,4 +216,84 @@ with httpx.Client(base_url=BASE_URL, timeout=10) as c:
     print("PASS: Payment search tenant isolation")
 
 
-    print("\nPASS: All 12 API smoke tests")
+    # Test 13: Successful payment failure fields
+
+    diagnostics = wait_for_diagnostics(
+        c, pid, a, "COMPLETED"
+    )
+
+    payment = diagnostics["payment"]
+
+    assert payment["recipient_id"] == recipient
+    assert payment["failure_code"] is None
+    assert payment["failure_reason"] is None
+
+    print("PASS: Successful payment failure fields")
+
+
+    # Test 14: Invalid recipient payment
+
+    r = c.post(
+        "/payments",
+        headers={
+            **a,
+            "Idempotency-Key": str(uuid.uuid4())
+        },
+        json={
+            "amount": "25.00",
+            "currency": "USD",
+            "recipient_id": "invalid-recipient"
+        }
+    )
+
+    assert r.status_code == 201, r.text
+
+    failed_pid = r.json()["payment_id"]
+
+    diagnostics = wait_for_diagnostics(
+        c, failed_pid, a, "FAILED"
+    )
+
+    print("PASS: Invalid recipient payment failed")
+
+
+    # Test 15: Recorded failure diagnostics
+
+    payment = diagnostics["payment"]
+
+    assert payment["recipient_id"] == "invalid-recipient"
+    assert payment["failure_code"] == "INVALID_RECIPIENT"
+    assert payment["failure_reason"] == (
+        "The specified recipient is invalid."
+    )
+
+    print("PASS: Recorded failure diagnostics")
+
+
+    # Test 16: Failure webhook delivery
+
+    diagnostics = wait_for_diagnostics(
+        c,
+        failed_pid,
+        a,
+        "FAILED",
+        expected_webhook="payment.failed"
+    )
+
+    print("PASS: Failure webhook delivered")
+
+
+    # Test 17: Failed payment tenant isolation
+
+    r = c.get(
+        f"/diagnostics/payments/{failed_pid}",
+        headers=b
+    )
+
+    assert r.status_code == 404, r.text
+
+    print("PASS: Failed payment tenant isolation")
+
+
+    print("\nPASS: All 17 API smoke tests")
+    print(f"Failed test payment ID: {failed_pid}")

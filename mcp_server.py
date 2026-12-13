@@ -15,20 +15,28 @@ vector_store = None
 
 
 @mcp.tool()
+@mcp.tool()
 def get_payment_diagnostics(payment_id: str) -> dict:
     """
-    Retrieve the current payment status and webhook
+    Retrieve detailed payment processing and webhook
     delivery diagnostics for a known payment ID.
-
-    Retrieve detailed diagnostics for a specific payment.
 
     Returns:
     - Payment status and amount
+    - Recipient ID
+    - Payment failure code and failure reason, if recorded
     - Payment processing attempts
     - Webhook delivery status
     - Webhook delivery attempt count
     - Last recorded webhook error
     - Webhook delivery timestamp
+
+    Use this tool to investigate payment failures,
+    identify recorded root causes and distinguish
+    payment processing failures from webhook failures.
+
+    If the failure code or failure reason is missing,
+    do not infer a definitive root cause.
 
     Use this tool whenever the user requests webhook
     attempt counts or other details that are missing

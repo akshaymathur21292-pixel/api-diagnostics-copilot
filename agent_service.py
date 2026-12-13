@@ -103,9 +103,17 @@ Documentation grounding rules:
 - For transaction-specific investigations,
   retrieve live transaction data using the
   appropriate diagnostic tools.
-- Combine transaction data with documentation
-  when explaining possible root causes or
-  recommending corrective actions.
+- For transaction-specific troubleshooting,
+  retrieve live diagnostics before searching
+  documentation for remediation.
+- Use recorded failure codes, failure reasons
+  and webhook errors to construct targeted
+  documentation search queries.
+- Search documentation before recommending
+  corrective actions.
+- Combine transaction evidence with relevant
+  documentation to explain recorded root causes
+  and supported remediation steps.
 - Cite the document name and section heading
   when using retrieved documentation.
 - If documentation does not support an answer,
@@ -128,6 +136,43 @@ Evidence and failure handling rules:
   because no error information was retrieved.
 - Never recommend that no corrective action
   is needed without sufficient evidence.
+- Treat recorded failure_code and failure_reason
+  as authoritative evidence of payment failures.
+- If a recorded failure reason exists, report it
+  instead of speculating about alternative causes.
+- For FAILED payments with missing or null failure
+  information, explicitly state that the exact
+  root cause cannot be confirmed.
+- Never invent unsupported payment failure causes.
+- Evaluate payment processing and webhook delivery
+  as independent outcomes.
+- A FAILED payment with a DELIVERED webhook means
+  the payment failed but its failure notification
+  was successfully delivered.
+- Recommend remediation only when supported by
+  transaction evidence and relevant documentation.
+- Clearly distinguish payment remediation from
+  webhook delivery remediation.
+- Treat application-generated evidence_classification
+  as authoritative for the availability of transaction
+  failure evidence.
+
+- For INCOMPLETE_FAILURE_EVIDENCE:
+  - Explicitly identify which failure fields are missing.
+  - Never present a missing failure code or reason
+    as recorded transaction evidence.
+  - Documentation may support a likely explanation,
+    but clearly label it as an inference.
+  - State that the exact root cause cannot be confirmed
+    from the recorded failure evidence.
+
+- For RECORDED_FAILURE_EVIDENCE:
+  use the recorded failure code and reason as the
+  primary evidence for the diagnosis.
+
+- For SUCCESSFUL_PAYMENT:
+  do not invent payment processing failures.
+  Evaluate webhook delivery independently.
 """
 
 
@@ -174,8 +219,84 @@ def call_llm(messages, tools):
 
     return response.json()["message"]
 
+def classify_payment_evidence(tool_output):
+
+    for item in tool_output.get("content", []):
+
+        if item.get("type") != "text":
+            continue
+
+        try:
+            diagnostics = json.loads(item.get("text", ""))
+        except (json.JSONDecodeError, TypeError):
+            continue
+
+        if not isinstance(diagnostics, dict):
+            continue
+
+        payment = diagnostics.get("payment")
+
+        if not isinstance(payment, dict):
+            continue
+
+        status = payment.get("status")
+        failure_code = payment.get("failure_code")
+        failure_reason = payment.get("failure_reason")
+
+        if status == "FAILED":
+
+            if not failure_code or not failure_reason:
+                return "INCOMPLETE_FAILURE_EVIDENCE"
+
+            return "RECORDED_FAILURE_EVIDENCE"
+
+        if status == "COMPLETED":
+            return "SUCCESSFUL_PAYMENT"
+
+        return "OTHER_PAYMENT_STATUS"
+
+    return "DIAGNOSTICS_UNAVAILABLE"
 
 def build_result(answer, execution_history, iterations):
+
+    evidence_warnings = []
+
+    for entry in execution_history:
+
+        if entry["tool"] != "get_payment_diagnostics":
+            continue
+
+        classification = classify_payment_evidence(
+            entry["result"]
+        )
+
+        if classification == "INCOMPLETE_FAILURE_EVIDENCE":
+
+            payment_id = entry.get(
+                "arguments", {}
+            ).get("payment_id", "Unknown")
+
+            evidence_warnings.append(
+                f"**Evidence limitation — Payment {payment_id}:** "
+                "The recorded transaction has incomplete failure "
+                "information. The failure code, failure reason, "
+                "or both are missing. The exact root cause "
+                "cannot be confirmed from recorded failure evidence. "
+                "Any diagnosis based on documentation should be "
+                "treated as an inference."
+            )
+
+    if evidence_warnings:
+
+        warnings = "\n\n".join(
+            dict.fromkeys(evidence_warnings)
+        )
+
+        answer = (
+            warnings
+            + "\n\n---\n\n"
+            + answer
+        )
 
     return {
         "answer": answer,
@@ -221,6 +342,21 @@ async def run_agent(question, history=None):
     execution_history = []
     tool_call_count = 0
 
+    troubleshooting_keywords = (
+        "root cause",
+        "remediation",
+        "troubleshoot",
+        "why",
+        "resolve",
+        "fix",
+        "corrective action"
+    )
+
+    requires_documentation = any(
+        keyword in question.lower()
+        for keyword in troubleshooting_keywords
+    )
+
     server_params = get_server_parameters()
 
     async with stdio_client(server_params) as (
@@ -262,11 +398,37 @@ async def run_agent(question, history=None):
 
                 if not tool_calls:
 
+                    documentation_retrieved = any(
+                        entry["tool"] == "search_documentation"
+                        for entry in execution_history
+                    )
+
+                    if requires_documentation and not documentation_retrieved:
+
+                        messages.pop()
+
+                        messages.append({
+                            "role": "user",
+                            "content": (
+                                "Before providing a final answer, "
+                                "you must call search_documentation. "
+                                "Use the available transaction diagnostics, "
+                                "including recorded failure codes, failure "
+                                "reasons and webhook errors, to construct "
+                                "a targeted documentation search query. "
+                                "Do not provide remediation recommendations "
+                                "until documentation has been retrieved."
+                            )
+                        })
+
+                        continue
+
                     return build_result(
                         message.get("content", ""),
                         execution_history,
                         iteration + 1
                     )
+
 
                 for tool_call in tool_calls:
 
@@ -346,6 +508,21 @@ async def run_agent(question, history=None):
                             iteration + 1
                         )
 
+                    if tool_name == "get_payment_diagnostics":
+
+                        evidence_classification = classify_payment_evidence(
+                            tool_output
+                        )
+
+                        tool_output = {
+                            **tool_output,
+                            "evidence_classification": evidence_classification
+                        }
+
+                        print(
+                            f"Payment evidence classification: "
+                            f"{evidence_classification}"
+                        )
                     messages.append({
                         "role": "tool",
                         "tool_name": tool_name,

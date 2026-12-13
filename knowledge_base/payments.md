@@ -30,3 +30,47 @@ Webhook delivery occurs asynchronously.
 
 A completed payment does not necessarily mean
 that its webhook has been delivered.
+
+## Payment Failure Diagnostics
+
+A payment may transition to FAILED when the
+payment processor encounters a business failure.
+
+The diagnostics API provides the following fields:
+
+- recipient_id: The specified payment recipient.
+- failure_code: Machine-readable failure classification.
+- failure_reason: Human-readable failure explanation.
+
+These fields describe payment processing failures,
+not webhook delivery failures.
+
+Failure codes and reasons may be unavailable for
+payments processed before failure tracking was introduced.
+
+## Invalid Recipient
+
+Failure code: INVALID_RECIPIENT
+
+In the simulated payment platform, a recipient ID
+of invalid-recipient triggers a payment failure.
+
+Verify and correct the recipient ID before
+submitting a new payment request.
+
+Use a new idempotency key when submitting
+the corrected payment request.
+
+Do not retry the unchanged invalid request.
+
+## Payment Failure and Webhook Delivery
+
+Payment processing and webhook delivery have
+independent statuses.
+
+A FAILED payment with a DELIVERED webhook means
+the payment failed, but the failure notification
+was successfully delivered to the receiving system.
+
+Successful webhook delivery does not indicate
+successful payment processing.

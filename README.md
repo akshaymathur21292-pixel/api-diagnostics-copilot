@@ -91,6 +91,9 @@ These are proposed product KPIs, not measured business outcomes.
 - Claim-token validation
 - Transactional outbox pattern
 - Recovery of expired processing claims
+- Structured payment failure codes and reasons
+- Atomic persistence of payment outcomes and failure evidence
+- Backward-compatible database schema migration
 
 ### Reliable Webhook Delivery
 
@@ -132,7 +135,10 @@ These are proposed product KPIs, not measured business outcomes.
 - Conversational context
 - Tool execution transparency
 - Programmatic tool failure handling
-
+- Failure-aware semantic documentation retrieval
+- Application-level documentation retrieval enforcement
+- Deterministic transaction evidence classification
+- Application-generated evidence limitation disclosures
 ---
 
 ## 4. System Architecture
@@ -274,6 +280,9 @@ Capabilities:
 - Optional live payment diagnostics
 - Conversational question rewriting
 - Inference latency and token metrics
+- Failure-code and failure-reason enriched retrieval
+- Independent evaluation of payment and webhook outcomes
+- Evidence-aware root cause analysis
 
 ### Agentic RAG with MCP
 
@@ -334,6 +343,11 @@ The agent includes baseline safeguards:
 - Instructions to avoid unsupported transaction claims
 - Read-only diagnostic tools
 - Visible tool execution history
+- Documentation retrieval enforcement for recognized
+  troubleshooting requests
+- Deterministic classification of transaction evidence
+- Application-generated disclosures when recorded
+  failure evidence is incomplete
 
 These controls reduce specific failure modes but do not guarantee factual accuracy or eliminate hallucinations.
 
@@ -376,6 +390,11 @@ Agentic RAG is suitable for investigations requiring multiple data sources, tran
 - Find completed payments with unsuccessful webhook deliveries.
 - Investigate a specific payment and explain its webhook status.
 - Identify transactions matching a recipient and investigate their delivery attempts.
+- Identify the recorded root cause of a failed payment,
+  independently verify webhook delivery, and recommend
+  documentation-supported remediation.
+- Investigate historical failed payments with incomplete
+  failure evidence.
 
 ### Multi-Step Investigation
 
@@ -608,7 +627,8 @@ Interactive API documentation is available through Swagger.
 
 ## 13. Testing and Continuous Integration
 
-The project includes 17 automated validation scenarios.
+The project includes 22 automated validation scenarios:
+17 API smoke tests and 5 webhook receiver tests.
 
 ### API Smoke Tests
 
@@ -624,6 +644,11 @@ The project includes 17 automated validation scenarios.
 - Diagnostics tenant isolation
 - Authorized payment search
 - Payment search tenant isolation
+- Successful payment failure-field validation
+- Simulated invalid recipient failure
+- Recorded failure code and reason validation
+- Failed payment webhook delivery validation
+- Failed payment diagnostics tenant isolation
 
 ### Webhook Receiver Tests
 
@@ -632,6 +657,24 @@ The project includes 17 automated validation scenarios.
 - Tampered payload rejection
 - Expired timestamp rejection
 - Mismatched event ID rejection
+
+### Manual AI Scenario Validation
+
+Both Traditional RAG and Agentic MCP have been manually
+evaluated against the following simulated scenarios:
+
+| Scenario | Traditional RAG | Agentic MCP |
+|---|---|---|
+| Failed payment with recorded failure evidence | Pass | Pass |
+| Historical failed payment with missing evidence | Pass | Partial pass |
+| Successful payment with delivered webhook | Partial pass | Pass |
+
+The partial passes reflect remaining limitations in
+uncertainty communication and unnecessary troubleshooting
+recommendations.
+
+These scenarios are qualitative functional checks,
+not comprehensive AI accuracy benchmarks.
 
 ### Run Tests Locally
 
@@ -659,13 +702,16 @@ GitHub Actions is configured to perform:
 - Python syntax validation
 - Temporary credential generation
 - API and webhook receiver startup
+- Asynchronous payment processor startup
+- Webhook delivery worker startup
 - Automated API smoke tests
 - Automated webhook receiver tests
 
 The initial CI workflow does not require an LLM runtime or embedding model downloads.
 
-AI evaluation, asynchronous worker integration tests, and Docker build validation are planned enhancements.
-
+Comprehensive AI evaluation, expanded asynchronous worker
+integration testing, and Docker build validation are planned
+enhancements.
 ---
 
 ## 14. Product Screenshots
@@ -721,7 +767,9 @@ Investigate transactions using natural language, autonomous tool selection, live
 | Traditional and agentic RAG | Compare predefined and dynamic investigations | Multiple execution paths to maintain |
 | Docker Compose | Reproducible multi-service deployment | Not a production orchestration platform |
 | Fail-closed tool handling | Prevent conclusions after explicit tool failures | Reduced ability to recover automatically |
-
+| Documentation retrieval enforcement | Prevent premature answers for recognized troubleshooting requests | Additional inference iterations and heuristic intent detection |
+| Deterministic evidence classification | Identify missing transaction evidence independently of the LLM | Does not validate all generated claims |
+| Application-generated evidence disclosure | Communicate missing failure evidence regardless of model compliance | Generated responses may still contain contradictory conclusions |
 ---
 
 ## 16. Limitations
@@ -739,6 +787,16 @@ This project is intentionally scoped as a local reference implementation.
 - The vector index does not implement comprehensive document lifecycle management.
 - Comprehensive load, resilience, and security testing has not been performed.
 - Docker deployment has primarily been validated on macOS.
+- Historical payments processed before failure tracking
+  was introduced may not contain recorded failure codes
+  or reasons.
+- Agentic responses may overstate inferred root causes
+  despite application-generated evidence disclosures.
+- Traditional RAG may recommend unnecessary investigations
+  for successfully processed transactions.
+- Documentation retrieval enforcement uses keyword-based
+  intent detection and does not guarantee retrieval relevance.
+- Comprehensive AI output validation is not implemented.
 
 Do not expose this application publicly or use real financial, customer, or sensitive data.
 
@@ -759,6 +817,18 @@ Do not expose this application publicly or use real financial, customer, or sens
 - Docker deployment
 - Baseline automated testing
 - Basic AI failure handling
+
+### v1.0.2 — Evidence-Grounded Diagnostics and Agentic Reliability
+
+- Structured payment failure evidence capture
+- Backward-compatible database migration
+- Failure-aware documentation retrieval
+- Independent payment and webhook outcome analysis
+- Application-level tool orchestration guardrails
+- Deterministic transaction evidence classification
+- Application-enforced evidence limitation disclosures
+- Expanded automated regression coverage
+- Manual AI scenario validation
 
 ### v1.1 — AI Observability
 
@@ -852,6 +922,13 @@ Mathur, A. (2026). *API Diagnostics Copilot (Version 1.0.0)*
 [Computer software]. Zenodo.
 
 https://doi.org/10.5281/zenodo.24817290
+
+### Cite Version 1.0.1
+
+Mathur, A. (2026). *API Diagnostics Copilot (Version 1.0.1)*
+[Computer software]. Zenodo.
+
+https://doi.org/10.5281/zenodo.25072552
 
 ### Cite All Versions
 

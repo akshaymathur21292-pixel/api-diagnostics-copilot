@@ -16,7 +16,7 @@ from payment_repository import (
     IdempotencyConflict
 )
 
-app = FastAPI(title='API Diagnostics Copilot')
+app = FastAPI(title='API Diagnostics Copilot', version='1.0.2')
 init_db()
 KEY = os.environ['PAYMENTS_API_KEY']
 SECRET = os.environ['JWT_SECRET']

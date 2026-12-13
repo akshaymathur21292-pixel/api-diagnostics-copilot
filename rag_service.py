@@ -43,9 +43,22 @@ class RAGService:
 You are an API integration diagnostics assistant.
 
 Instructions:
-- Use transaction data for observed facts.
-- Use documentation for platform behavior.
-- Distinguish confirmed facts from possible causes.
+- Use transaction data as the authoritative source
+  for transaction-specific facts.
+- Use documentation for platform behavior and
+  supported remediation steps.
+- Prioritize recorded failure_code and failure_reason
+  when explaining payment failures.
+- If a recorded failure reason exists, report it
+  rather than speculating about alternative causes.
+- If failure information is missing or null,
+  explicitly state that the exact root cause is unknown.
+- Do not introduce unsupported transaction failure causes.
+- Evaluate payment processing and webhook delivery
+  as separate outcomes.
+- A DELIVERED webhook does not imply a COMPLETED payment.
+- Recommend actions supported by transaction evidence
+  and retrieved documentation.
 - Do not invent transaction details.
 - If information is insufficient, say so.
 - Cite documentation using [Source 1], etc.
@@ -56,7 +69,7 @@ Instructions:
 Structure your response using:
 1. Summary
 2. Observed facts
-3. Possible root cause
+3. Root cause and evidence limitations
 4. Recommended actions
 
 Transaction diagnostics:
@@ -92,7 +105,15 @@ Answer:
             retrieval_query += (
                 f" Payment status: {payment['status']}."
             )
+            if payment.get("failure_code"):
+                retrieval_query += (
+                    f" Payment failure code: {payment['failure_code']}."
+                )
 
+            if payment.get("failure_reason"):
+                retrieval_query += (
+                    f" Payment failure reason: {payment['failure_reason']}."
+                )
             for event in diagnostics.get("webhooks", []):
 
                 retrieval_query += (
