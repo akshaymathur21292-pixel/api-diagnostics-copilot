@@ -10,6 +10,14 @@ Built with Python, FastAPI, Streamlit, ChromaDB, Ollama, and Docker.
 
 > This project is an educational reference implementation using simulated financial transactions. It is not a production payment processing platform.
 
+## Product Demonstration — v1.0.2
+
+[![Watch API Diagnostics Copilot Demo](https://img.youtube.com/vi/f2p6bO__njU/hqdefault.jpg)](https://www.youtube.com/watch?v=f2p6bO__njU)
+
+[▶ Watch the full product demonstration](https://www.youtube.com/watch?v=f2p6bO__njU)
+
+Explore simulated payment failure diagnostics, webhook delivery observability, traditional RAG, agentic AI powered by MCP, and evidence-grounded remediation recommendations.
+
 ---
 
 ## 1. Problem Statement
